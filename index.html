@@ -52,9 +52,11 @@
   .photo-slot .ph { width: 100%; min-height: 120px; background: linear-gradient(135deg, #cfd6e4, #e9edf3); border-radius: 4px; display:flex; align-items:center; justify-content:center; color: var(--muted); font-size: 14px; }
   .photo-slot .ph-note { margin: 10px 0 0; font-size: 13px; color: var(--muted); }
   .scope { border: 1px solid var(--act); border-radius: 6px; padding: 16px 20px; margin-bottom: 22px; background: #fff; }
-  .scope h1 { font-size: 26px; margin: 0 0 10px; color: var(--act); }
+  .scope h2 { font-size: 26px; margin: 0 0 10px; color: var(--act); }
+  .page-title { font-size: 15px; margin: 0 0 8px; color: var(--act); font-weight: 700; }
+  .slide.cover h2.cover-name { color: #fff; font-size: 30px; margin: 2px 0 4px; }
   .scope-grid { display:grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-  .scope-grid h2 { font-size: 15px; margin: 0 0 6px; color: var(--act); }
+  .scope-grid h3 { font-size: 15px; margin: 0 0 6px; color: var(--act); }
   .scope-grid p { margin: 0 0 4px; }
   .course-map { width: 100%; max-width: 620px; height: auto; display: block; margin: 8px 0 4px; }
   .course-cap { font-size: 12px; color: var(--muted); margin: 0 0 10px; }
@@ -67,14 +69,13 @@
   /* compact first screen: scope list + cover must fit 1366x768 without scrolling */
   .deck { padding-top: 12px; }
   .scope { padding: 10px 16px; margin-bottom: 12px; }
-  .scope h1 { font-size: 17px; margin-bottom: 6px; }
+  .scope h2 { font-size: 17px; margin-bottom: 6px; }
   .scope-grid { gap: 12px; }
-  .scope-grid h2 { font-size: 13px; margin: 0 0 2px; }
+  .scope-grid h3 { font-size: 13px; margin: 0 0 2px; }
   .scope ul { font-size: 13px; line-height: 1.45; padding-left: 16px; }
   .scope li { margin-bottom: 1px; }
   .slide.cover { aspect-ratio: auto; padding: 22px 40px 20px; margin-bottom: 0; }
-  .slide.cover h1 { font-size: 30px !important; margin: 2px 0 4px !important; }
-  .slide.cover .lead { font-size: 16px !important; margin: 0 0 4px !important; }
+    .slide.cover .lead { font-size: 16px !important; margin: 0 0 4px !important; }
   .slide.cover .bar { margin: 8px 0 10px; }
   .cover-grid { margin-top: 0; gap: 10px; }
   .cover-box { padding: 8px 10px; }
@@ -87,11 +88,12 @@
 <body>
 <main class="deck">
 
+  <h1 class="page-title">보안관제 자기소개 · 신은영</h1>
   <section class="scope" aria-labelledby="scope-title">
-    <h1 id="scope-title">공개 정보와 비공개 정보</h1>
+    <h2 id="scope-title">공개 정보와 비공개 정보</h2>
     <div class="scope-grid">
       <div>
-        <h2>공개하는 정보</h2>
+        <h3>공개하는 정보</h3>
         <ul>
           <li>관심 분야: 보안관제, 마케팅 데이터 분석, AI 기반 업무 자동화</li>
           <li>작업물: 직접 출시한 웹서비스 4개와 리포트·콘텐츠 자동화 사례</li>
@@ -99,7 +101,7 @@
         </ul>
       </div>
       <div>
-        <h2>공개하지 않는 정보</h2>
+        <h3>공개하지 않는 정보</h3>
         <ul>
           <li>전화번호</li>
           <li>거주지 주소</li>
@@ -111,7 +113,7 @@
 
   <section class="slide cover">
     <div class="kicker">SECURITY SELF INTRO</div>
-    <h1 style="font-size:38px;margin:8px 0 10px">신은영</h1>
+    <h2 class="cover-name">신은영</h2>
     <p class="lead dark-text" style="margin:0 0 8px">비즈니스를 이해하고, 데이터로 문제를 발견하는 보안 서포터</p>
     <p class="lead dark-text" style="margin:0 0 8px;font-size:15px">이 페이지는 보안관제 담당자에게 데이터로 문제를 찾고 맡은 일을 끝까지 해내는 사람이라는 것을 보여 주기 위해 만들었습니다.</p>
     <div class="bar"></div>
