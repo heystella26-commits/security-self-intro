@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>관리자 · 정보 보기 허용</title>
+<style>
+  body { font-family: "Noto Sans KR", "Malgun Gothic", sans-serif; background: #f4f6fa; color: #15181d; margin: 0; padding: 24px; font-size: 15px; }
+  .wrap { max-width: 760px; margin: 0 auto; background: #fff; border-radius: 8px; padding: 24px; box-shadow: 0 4px 16px rgba(15,29,58,.1); }
+  h1 { font-size: 20px; color: #21409b; margin: 0 0 16px; }
+  label { font-weight: 700; font-size: 14px; display: block; margin-bottom: 6px; }
+  input { font: inherit; padding: 8px 10px; border: 1px solid #d7dce5; border-radius: 6px; width: 100%; max-width: 320px; }
+  button { font: inherit; font-size: 14px; font-weight: 700; padding: 7px 12px; border-radius: 6px; border: 1px solid #21409b; background: #21409b; color: #fff; cursor: pointer; }
+  button.ghost { background: #fff; color: #21409b; }
+  button:disabled { opacity: .6; cursor: default; }
+  button:focus-visible, input:focus-visible { outline: 3px solid #f2b544; outline-offset: 2px; }
+  table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; }
+  th, td { text-align: left; padding: 8px; border-bottom: 1px solid #e5e8ef; }
+  .st-pending { color: #8a5a00; font-weight: 700; }
+  .st-approved { color: #1b7a3a; font-weight: 700; }
+  .st-denied { color: #9b1c1c; font-weight: 700; }
+  .row-actions { display: flex; gap: 6px; }
+  #msg { font-size: 13px; color: #8a5a00; min-height: 1.2em; margin-top: 10px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>정보 보기 허용 관리</h1>
+  <section id="login-box">
+    <form id="login-form">
+      <label for="pw">관리자 비밀번호</label>
+      <input id="pw" type="password" autocomplete="current-password" required>
+      <div style="margin-top:10px"><button type="submit">로그인</button></div>
+    </form>
+  </section>
+  <section id="list-box" hidden>
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <strong>신청 목록</strong>
+      <button type="button" class="ghost" id="reload">새로고침</button>
+    </div>
+    <table>
+      <thead><tr><th>이메일</th><th>상태</th><th>신청일</th><th>처리</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </section>
+  <p id="msg" role="status" aria-live="polite"></p>
+</div>
+<script>
+  (function () {
+    var token = null;
+    var loginBox = document.getElementById('login-box');
+    var listBox = document.getElementById('list-box');
+    var rows = document.getElementById('rows');
+    var msg = document.getElementById('msg');
+    var pw = document.getElementById('pw');
+    var labels = { pending: '대기', approved: '허용', denied: '거절' };
+
+    function setMsg(t) { msg.textContent = t; }
+    function api(method, body) {
+      var opts = { method: method, headers: { 'Content-Type': 'application/json' } };
+      if (token) opts.headers.Authorization = 'Bearer ' + token;
+      if (body) opts.body = JSON.stringify(body);
+      return fetch('/api/admin', opts).then(function (r) {
+        return r.json().then(function (j) { return { ok: r.ok, status: r.status, body: j }; });
+      });
+    }
+    function showLogin() { token = null; listBox.hidden = true; loginBox.hidden = false; pw.focus(); }
+    function showList() { loginBox.hidden = true; listBox.hidden = false; load(); }
+    function cell(text) { var td = document.createElement('td'); td.textContent = text; return td; }
+    function actionBtn(label, action, email, ghost) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = label;
+      if (ghost) b.className = 'ghost';
+      b.addEventListener('click', function () {
+        if (action === 'approve' && !window.confirm(email + ' 님을 허용하고 인증 코드 메일을 보낼까요?')) return;
+        b.disabled = true;
+        api('POST', { action: action, email: email }).then(function (r) {
+          setMsg(r.body.message || r.body.error || '');
+          load();
+        }).catch(function () { b.disabled = false; setMsg('네트워크 오류입니다.'); });
+      });
+      return b;
+    }
+
+    function load() {
+      setMsg('불러오는 중...');
+      api('GET').then(function (r) {
+        if (r.status === 401) { setMsg(r.body.error || '로그인이 만료됐습니다.'); showLogin(); return; }
+        if (!r.ok) { setMsg(r.body.error || '목록을 불러오지 못했습니다.'); return; }
+        rows.innerHTML = '';
+        if (!r.body.users.length) { setMsg('아직 신청이 없습니다.'); return; }
+        r.body.users.forEach(function (u) {
+          var tr = document.createElement('tr');
+          tr.appendChild(cell(u.email));
+          var st = document.createElement('td');
+          var span = document.createElement('span');
+          span.className = 'st-' + u.status;
+          span.textContent = labels[u.status] || u.status;
+          st.appendChild(span);
+          tr.appendChild(st);
+          tr.appendChild(cell(u.requestedAt ? new Date(u.requestedAt).toLocaleString('ko-KR') : ''));
+          var act = document.createElement('td');
+          var box = document.createElement('div');
+          box.className = 'row-actions';
+          if (u.status !== 'approved') box.appendChild(actionBtn('허용', 'approve', u.email));
+          if (u.status !== 'denied') box.appendChild(actionBtn('거절', 'deny', u.email, true));
+          act.appendChild(box);
+          tr.appendChild(act);
+          rows.appendChild(tr);
+        });
+        setMsg('');
+      }).catch(function () { setMsg('네트워크 오류입니다.'); });
+    }
+
+    document.getElementById('login-form').addEventListener('submit', function (e) {
+      e.preventDefault();
+      setMsg('로그인하는 중...');
+      api('POST', { action: 'login', password: pw.value }).then(function (r) {
+        if (!r.ok) { setMsg(r.body.error || '로그인에 실패했습니다.'); return; }
+        token = r.body.token; pw.value = ''; setMsg('');
+        showList();
+      }).catch(function () { setMsg('네트워크 오류입니다.'); });
+    });
+    document.getElementById('reload').addEventListener('click', load);
+  })();
+</script>
+</body>
+</html>
