@@ -63,6 +63,23 @@
     h1 { font-size: 34px; } h2 { font-size: 22px; }
     .grid2, .split, .cover-grid, .scope-grid { grid-template-columns: 1fr; }
   }
+  /* compact first screen: scope list + cover must fit 1366x768 without scrolling */
+  .deck { padding-top: 12px; }
+  .scope { padding: 10px 16px; margin-bottom: 12px; }
+  .scope h2 { font-size: 17px; margin-bottom: 6px; }
+  .scope-grid { gap: 12px; }
+  .scope-grid h3 { font-size: 13px; margin: 0 0 2px; }
+  .scope ul { font-size: 13px; line-height: 1.45; padding-left: 16px; }
+  .scope li { margin-bottom: 1px; }
+  .slide.cover { aspect-ratio: auto; padding: 22px 40px 20px; margin-bottom: 0; }
+  .slide.cover h1 { font-size: 30px !important; margin: 2px 0 4px !important; }
+  .slide.cover .lead { font-size: 16px !important; margin: 0 0 4px !important; }
+  .slide.cover .bar { margin: 8px 0 10px; }
+  .cover-grid { margin-top: 0; gap: 10px; }
+  .cover-box { padding: 8px 10px; }
+  .cover-box b { margin-bottom: 2px; }
+  .cover-box p { font-size: 13px; line-height: 1.45; }
+  .cover-grid, .scope-grid, .cover-box { min-width: 0; overflow-wrap: anywhere; }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 </head>
